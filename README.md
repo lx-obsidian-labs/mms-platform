@@ -21,6 +21,20 @@ Based on the checked-in `package.json`:
 - PDFKit for document/PDF capabilities
 - ESLint for static checks
 
+## Application entry points
+
+- `/` — public training landing page
+- `/courses` — course catalogue
+- `/apply` — enrollment application
+- `/login` — student sign-in and login-detail request
+- `/portal` — student portal routes
+- `/admin` — administration routes
+
+The sign-in page uses email/password credentials. Login-detail requests show a
+generic confirmation so the page does not reveal whether an email address has
+an account. Authentication, role enforcement, database policies and email
+delivery still require deployment-level verification.
+
 ## Local development
 
 Requires a compatible Node.js version and environment configuration for whichever Supabase and email features are exercised.

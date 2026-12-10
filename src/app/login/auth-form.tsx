@@ -24,15 +24,19 @@ export function AuthForm() {
     setLoading(true);
     setError("");
 
-    const result = await signInWithPassword(email, password);
-    if (result.success) {
-      router.push(redirect);
-      router.refresh();
-    } else {
-      setError(result.error || "Login failed");
+    try {
+      const result = await signInWithPassword(email, password);
+      if (result.success) {
+        router.push(redirect);
+        router.refresh();
+      } else {
+        setError(result.error || "Login failed");
+      }
+    } catch {
+      setError("We couldn't sign you in right now. Please try again.");
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   }
 
   async function handleRequest(e: React.FormEvent) {
@@ -41,14 +45,18 @@ export function AuthForm() {
     setError("");
     setSuccess("");
 
-    const result = await requestLoginDetails(email);
-    if (result.success) {
-      setSuccess("If an account exists with this email, login instructions have been sent.");
-    } else {
-      setError(result.error || "Request failed. Please try again.");
+    try {
+      const result = await requestLoginDetails(email);
+      if (result.success) {
+        setSuccess("If an account exists with this email, login instructions have been sent.");
+      } else {
+        setError(result.error || "Request failed. Please try again.");
+      }
+    } catch {
+      setError("We couldn't send login instructions right now. Please try again.");
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   }
 
   if (view === "request") {
@@ -64,17 +72,17 @@ export function AuthForm() {
             </p>
         </div>
 
-        <form onSubmit={handleRequest} className="space-y-4">
-          <Input label="Email" type="email" value={email} onChange={setEmail} placeholder="you@example.com" required />
+        <form onSubmit={handleRequest} aria-busy={loading} className="space-y-4">
+          <Input id="email" label="Email" type="email" value={email} onChange={setEmail} placeholder="you@example.com" required />
 
           {error && (
-            <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="rounded-lg border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+            <motion.div role="alert" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="rounded-lg border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-400">
               {error}
             </motion.div>
           )}
 
           {success && (
-            <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="rounded-lg border border-green-500/20 bg-green-500/10 px-4 py-3 text-sm text-green-400 flex items-start gap-2">
+            <motion.div role="status" aria-live="polite" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="rounded-lg border border-green-500/20 bg-green-500/10 px-4 py-3 text-sm text-green-400 flex items-start gap-2">
               <CheckCircle className="mt-0.5 size-4 shrink-0" />
               <span>{success}</span>
             </motion.div>
@@ -85,12 +93,12 @@ export function AuthForm() {
             disabled={loading}
             className="flex w-full items-center justify-center gap-2 rounded-lg bg-gold px-6 py-3 text-sm font-bold text-black transition-all hover:bg-gold/90 disabled:opacity-50"
           >
-            {loading ? <Loader2 className="size-4 animate-spin" /> : "Send Instructions"}
+            {loading ? <><Loader2 className="size-4 animate-spin" /> Sending...</> : "Send Instructions"}
           </button>
         </form>
 
         <p className="mt-6 text-center">
-          <button onClick={() => { setView("login"); setError(""); setSuccess(""); }} className="text-sm text-gold hover:underline">
+          <button type="button" onClick={() => { setView("login"); setError(""); setSuccess(""); }} className="text-sm text-gold hover:underline">
             Back to Sign In
           </button>
         </p>
@@ -100,10 +108,10 @@ export function AuthForm() {
 
   return (
     <div className="w-full max-w-md">
-      <form onSubmit={handleLogin} className="space-y-4">
-        <Input label="Email" type="email" value={email} onChange={setEmail} placeholder="you@example.com" required />
+      <form onSubmit={handleLogin} aria-busy={loading} className="space-y-4">
+        <Input id="email" label="Email" type="email" value={email} onChange={setEmail} placeholder="you@example.com" required />
         <div>
-          <Input label="Password" type="password" value={password} onChange={setPassword} placeholder="••••••••" required />
+          <Input id="password" label="Password" type="password" value={password} onChange={setPassword} placeholder="••••••••" required />
           <button
             type="button"
             onClick={() => setView("request")}
@@ -114,7 +122,7 @@ export function AuthForm() {
         </div>
 
         {error && (
-          <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="rounded-lg border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+          <motion.div role="alert" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="rounded-lg border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-400">
             {error}
           </motion.div>
         )}
@@ -124,7 +132,7 @@ export function AuthForm() {
           disabled={loading}
           className="flex w-full items-center justify-center gap-2 rounded-lg bg-gold px-6 py-3 text-sm font-bold text-black transition-all hover:bg-gold/90 disabled:opacity-50"
         >
-          {loading ? <Loader2 className="size-4 animate-spin" /> : <><LogIn className="size-4" /> Sign In</>}
+          {loading ? <><Loader2 className="size-4 animate-spin" /> Signing in...</> : <><LogIn className="size-4" /> Sign In</>}
         </button>
       </form>
 
@@ -151,6 +159,7 @@ export function AuthForm() {
 // ============================================
 
 function Input({
+  id,
   label,
   value,
   onChange,
@@ -158,6 +167,7 @@ function Input({
   placeholder,
   required,
 }: {
+  id: string;
   label: string;
   value: string;
   onChange: (v: string) => void;
@@ -167,8 +177,9 @@ function Input({
 }) {
   return (
     <div>
-      <label className="mb-1.5 block text-sm font-medium text-muted-foreground">{label}</label>
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-muted-foreground">{label}</label>
       <input
+        id={id}
         type={type}
         value={value}
         onChange={(e) => onChange(e.target.value)}

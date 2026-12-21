@@ -1,5 +1,7 @@
 # MMS Platform — Mpumalanga Mining Solutions
 
+**Documentation:** [Documentation index](docs/DOCS_INDEX.md)
+
 **Training and operations platform | Next.js / React / Supabase**
 
 **CI evidence (2026-11-07):** [Verify Next.js application run 42393763372](https://github.com/lx-obsidian-labs/mms-platform/actions/runs/42393763372) completed successfully at commit `02add610525562a12aa89100458308d8cc552653`. Supabase authorization and live training workflows remain unverified.  
